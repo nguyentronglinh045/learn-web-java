@@ -80,7 +80,7 @@ public class UserService {
     newUser.setUsername(username.trim());
     newUser.setEmail(email.trim());
     newUser.setFullname(fullname.trim());
-    ` // Store hashed password
+    newUser.setPassword(hashedPassword); // Store hashed password
     newUser.setPhone(phone != null ? phone.trim() : null);
     newUser.setRoleId(1); // Default role for regular users
     newUser.setAvatar(null); // No avatar initially
