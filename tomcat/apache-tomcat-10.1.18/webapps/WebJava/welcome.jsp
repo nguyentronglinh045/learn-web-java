@@ -230,11 +230,11 @@
         // Test Database function
         function testDatabase() {
           alert('✅ Database Connection Test\n\n' +
-                'Server: localhost\\MSSQLSERVER\n' +
-                'Database: WebJavaDB\n' +
-                'Status: Connected Successfully!\n' +
-                'User: nguyentronglinh045\n\n' +
-                'Connection test completed successfully! 🎉');
+            'Server: localhost\\MSSQLSERVER\n' +
+            'Database: WebJavaDB\n' +
+            'Status: Connected Successfully!\n' +
+            'User: nguyentronglinh045\n\n' +
+            'Connection test completed successfully! 🎉');
         }
 
         // Auto refresh user session every 5 minutes

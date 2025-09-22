@@ -31,19 +31,43 @@ public class LoginServlet extends HttpServlet {
     // Check if user is already logged in (session or cookie)
     HttpSession session = request.getSession(false);
     if (session != null && session.getAttribute("username") != null) {
-      response.sendRedirect(request.getContextPath() + "/welcome");
+      // Check user role and redirect accordingly
+      Integer userRole = (Integer) session.getAttribute("userRole");
+      if (userRole != null && userRole == 1) {
+        response.sendRedirect(request.getContextPath() + "/categories");
+      } else {
+        response.sendRedirect(request.getContextPath() + "/welcome");
+      }
       return;
     }
 
     // Check cookie if no session
     Cookie[] cookies = request.getCookies();
+    String username = null;
     if (cookies != null) {
+      String userRoleStr = null;
       for (Cookie cookie : cookies) {
         if ("username".equals(cookie.getName()) && cookie.getValue() != null && !cookie.getValue().isEmpty()) {
-          // User is already logged in via cookie
-          response.sendRedirect(request.getContextPath() + "/welcome");
-          return;
+          username = cookie.getValue();
         }
+        if ("userRole".equals(cookie.getName())) {
+          userRoleStr = cookie.getValue();
+        }
+      }
+
+      // Check role and redirect accordingly
+      if (username != null && userRoleStr != null) {
+        try {
+          int userRole = Integer.parseInt(userRoleStr);
+          if (userRole == 1) {
+            response.sendRedirect(request.getContextPath() + "/categories");
+          } else {
+            response.sendRedirect(request.getContextPath() + "/welcome");
+          }
+        } catch (NumberFormatException e) {
+          response.sendRedirect(request.getContextPath() + "/welcome");
+        }
+        return;
       }
     }
 
@@ -82,6 +106,12 @@ public class LoginServlet extends HttpServlet {
         userInfoCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
         userInfoCookie.setPath("/");
         response.addCookie(userInfoCookie);
+
+        // Save role in cookie
+        Cookie roleCookie = new Cookie("userRole", String.valueOf(user.getRoleId()));
+        roleCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+        roleCookie.setPath("/");
+        response.addCookie(roleCookie);
       } else {
         // If "Remember Me" is not checked, save in session
         HttpSession session = request.getSession();
@@ -91,8 +121,12 @@ public class LoginServlet extends HttpServlet {
         session.setAttribute("userRole", user.getRoleId());
       }
 
-      // Redirect to welcome page
-      response.sendRedirect(request.getContextPath() + "/welcome");
+      // Redirect based on user role
+      if (user.getRoleId() == 1) {
+        response.sendRedirect(request.getContextPath() + "/categories");
+      } else {
+        response.sendRedirect(request.getContextPath() + "/welcome");
+      }
     } else {
       // Authentication failed
       response.sendRedirect(request.getContextPath() + "/login.html?error=invalid_credentials");
