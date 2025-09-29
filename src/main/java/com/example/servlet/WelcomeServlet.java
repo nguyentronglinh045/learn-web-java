@@ -42,18 +42,33 @@ public class WelcomeServlet extends HttpServlet {
     if (username == null) {
       Cookie[] cookies = request.getCookies();
       if (cookies != null) {
+        String userRole = null;
         for (Cookie cookie : cookies) {
           if ("username".equals(cookie.getName())) {
             username = cookie.getValue();
-            break;
+          }
+          if ("userRole".equals(cookie.getName())) {
+            userRole = cookie.getValue();
           }
         }
 
-        // Get user info from cookie
+        // If we found username in cookie, create session for better experience
         if (username != null) {
+          HttpSession newSession = request.getSession();
+          newSession.setAttribute("username", username);
+          if (userRole != null) {
+            try {
+              newSession.setAttribute("userRole", Integer.parseInt(userRole));
+            } catch (NumberFormatException e) {
+              // Ignore invalid role
+            }
+          }
+
+          // Get user info from cookie
           for (Cookie cookie : cookies) {
             if ("userInfo".equals(cookie.getName())) {
               userInfo = cookie.getValue();
+              newSession.setAttribute("userInfo", userInfo);
               break;
             }
           }

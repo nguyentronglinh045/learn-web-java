@@ -10,6 +10,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Servlet for handling user login
@@ -33,7 +36,7 @@ public class LoginServlet extends HttpServlet {
     if (session != null && session.getAttribute("username") != null) {
       // Check user role and redirect accordingly
       Integer userRole = (Integer) session.getAttribute("userRole");
-      if (userRole != null && userRole == 1) {
+      if (userRole != null && userRole == 2) {
         response.sendRedirect(request.getContextPath() + "/categories");
       } else {
         response.sendRedirect(request.getContextPath() + "/welcome");
@@ -59,7 +62,24 @@ public class LoginServlet extends HttpServlet {
       if (username != null && userRoleStr != null) {
         try {
           int userRole = Integer.parseInt(userRoleStr);
-          if (userRole == 1) {
+
+          // Create session from cookie information for seamless experience
+          HttpSession newSession = request.getSession();
+          newSession.setAttribute("username", username);
+          newSession.setAttribute("userRole", userRole);
+
+          // Get additional user info from cookie if available
+          for (Cookie cookie : cookies) {
+            if ("userInfo".equals(cookie.getName())) {
+              // Decode the user info cookie value
+              String decodedUserInfo = URLDecoder.decode(cookie.getValue(), StandardCharsets.UTF_8);
+              newSession.setAttribute("userInfo", decodedUserInfo);
+              break;
+            }
+          }
+
+          // Redirect based on role
+          if (userRole == 2) {
             response.sendRedirect(request.getContextPath() + "/categories");
           } else {
             response.sendRedirect(request.getContextPath() + "/welcome");
@@ -72,7 +92,7 @@ public class LoginServlet extends HttpServlet {
     }
 
     // Forward to login page
-    request.getRequestDispatcher("/login.html").forward(request, response);
+    request.getRequestDispatcher("/login.jsp").forward(request, response);
   }
 
   @Override
@@ -85,7 +105,7 @@ public class LoginServlet extends HttpServlet {
     // Validate input
     if (username == null || username.trim().isEmpty() ||
         password == null || password.trim().isEmpty()) {
-      response.sendRedirect(request.getContextPath() + "/login.html?error=missing_fields");
+      response.sendRedirect(request.getContextPath() + "/login?error=missing_fields");
       return;
     }
 
@@ -94,15 +114,24 @@ public class LoginServlet extends HttpServlet {
 
     if (user != null) {
       // Authentication successful
+      // Always create session for current login
+      HttpSession session = request.getSession();
+      session.setAttribute("username", user.getUsername());
+      session.setAttribute("userInfo", user.getFullname());
+      session.setAttribute("userId", user.getId());
+      session.setAttribute("userRole", user.getRoleId());
+
+      // If "Remember Me" is checked, also save information in cookie for auto-login
       if (rememberMe != null && rememberMe.equals("on")) {
-        // If "Remember Me" is checked, save information in cookie
         Cookie usernameCookie = new Cookie("username", user.getUsername());
         usernameCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
         usernameCookie.setPath("/");
         response.addCookie(usernameCookie);
 
-        // Also save user info in cookie for welcome page
-        Cookie userInfoCookie = new Cookie("userInfo", user.getFullname());
+        // Also save user info in cookie for welcome page - encode value to handle
+        // spaces
+        String encodedUserInfo = URLEncoder.encode(user.getFullname(), StandardCharsets.UTF_8);
+        Cookie userInfoCookie = new Cookie("userInfo", encodedUserInfo);
         userInfoCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
         userInfoCookie.setPath("/");
         response.addCookie(userInfoCookie);
@@ -112,24 +141,17 @@ public class LoginServlet extends HttpServlet {
         roleCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
         roleCookie.setPath("/");
         response.addCookie(roleCookie);
-      } else {
-        // If "Remember Me" is not checked, save in session
-        HttpSession session = request.getSession();
-        session.setAttribute("username", user.getUsername());
-        session.setAttribute("userInfo", user.getFullname());
-        session.setAttribute("userId", user.getId());
-        session.setAttribute("userRole", user.getRoleId());
       }
 
       // Redirect based on user role
-      if (user.getRoleId() == 1) {
+      if (user.getRoleId() == 2) {
         response.sendRedirect(request.getContextPath() + "/categories");
       } else {
         response.sendRedirect(request.getContextPath() + "/welcome");
       }
     } else {
       // Authentication failed
-      response.sendRedirect(request.getContextPath() + "/login.html?error=invalid_credentials");
+      response.sendRedirect(request.getContextPath() + "/login?error=invalid_credentials");
     }
   }
 }

@@ -26,8 +26,8 @@ public class RegisterServlet extends HttpServlet {
   @Override
   protected void doGet(HttpServletRequest request, HttpServletResponse response)
       throws ServletException, IOException {
-    // Forward to registration HTML page
-    request.getRequestDispatcher("/register.html").forward(request, response);
+    // Forward to registration JSP page
+    request.getRequestDispatcher("/register.jsp").forward(request, response);
   }
 
   @Override
@@ -47,25 +47,25 @@ public class RegisterServlet extends HttpServlet {
         fullname == null || fullname.trim().isEmpty() ||
         password == null || password.trim().isEmpty()) {
 
-      response.sendRedirect(request.getContextPath() + "/register.html?error=missing_fields");
+      response.sendRedirect(request.getContextPath() + "/register?error=missing_fields");
       return;
     }
 
     // Validate password confirmation
     if (!password.equals(confirmPassword)) {
-      response.sendRedirect(request.getContextPath() + "/register.html?error=password_mismatch");
+      response.sendRedirect(request.getContextPath() + "/register?error=password_mismatch");
       return;
     }
 
     // Check if username already exists
     if (userService.usernameExists(username)) {
-      response.sendRedirect(request.getContextPath() + "/register.html?error=username_exists");
+      response.sendRedirect(request.getContextPath() + "/register?error=username_exists");
       return;
     }
 
     // Check if email already exists
     if (userService.emailExists(email)) {
-      response.sendRedirect(request.getContextPath() + "/register.html?error=email_exists");
+      response.sendRedirect(request.getContextPath() + "/register?error=email_exists");
       return;
     }
 
@@ -74,10 +74,10 @@ public class RegisterServlet extends HttpServlet {
 
     if (newUser != null) {
       // Registration successful - redirect to login with success message
-      response.sendRedirect(request.getContextPath() + "/login.html?success=registered");
+      response.sendRedirect(request.getContextPath() + "/login?success=registered");
     } else {
       // Registration failed - redirect back to register with error
-      response.sendRedirect(request.getContextPath() + "/register.html?error=registration_failed");
+      response.sendRedirect(request.getContextPath() + "/register?error=registration_failed");
     }
   }
 }

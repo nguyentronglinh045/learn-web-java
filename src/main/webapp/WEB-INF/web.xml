@@ -8,7 +8,7 @@
     <display-name>WebJava</display-name>
     
     <welcome-file-list>
-        <welcome-file>index.html</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
     
     <!-- No need to define servlets here since we're using annotations -->
