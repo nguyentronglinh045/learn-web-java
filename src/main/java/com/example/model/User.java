@@ -1,21 +1,54 @@
 package com.example.model;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
- * User model class representing user data from database
+ * User entity class representing user data from database
  * Maps to Users table in SQL Server database
+ * JPA Entity for Jakarta EE
  */
+@Entity
+@Table(name = "Users", 
+       uniqueConstraints = {
+           @UniqueConstraint(columnNames = "username"),
+           @UniqueConstraint(columnNames = "email")
+       })
 public class User {
-  private String id; // Primary key
-  private String username; // Unique username
-  private String email; // User email
-  private String fullname; // Full name
-  private String password; // Encrypted password
-  private String avatar; // Avatar URL (nullable)
-  private int roleId; // Role ID (foreign key)
-  private String phone; // Phone number (nullable)
-  private LocalDateTime createdDay; // Creation date (nullable)
+    
+    @Id
+    @Column(name = "id", length = 50, nullable = false)
+    private String id; // Primary key
+    
+    @Column(name = "username", length = 50, nullable = false, unique = true)
+    private String username; // Unique username
+    
+    @Column(name = "email", length = 100, nullable = false, unique = true)
+    private String email; // User email
+    
+    @Column(name = "fullname", length = 100, nullable = false)
+    private String fullname; // Full name
+    
+    @Column(name = "password", length = 255, nullable = false)
+    private String password; // Encrypted password
+    
+    @Column(name = "avatar", length = 255, nullable = true)
+    private String avatar; // Avatar URL (nullable)
+    
+    @Column(name = "roleid", nullable = false)
+    private int roleId; // Role ID (foreign key)
+    
+    @Column(name = "phone", length = 20, nullable = true)
+    private String phone; // Phone number (nullable)
+    
+    @Column(name = "createdday", nullable = false, columnDefinition = "DATETIME2 DEFAULT GETDATE()")
+    private LocalDateTime createdDay; // Creation date (nullable)
 
   /**
    * Default constructor
@@ -139,6 +172,19 @@ public class User {
 
   public void setCreatedDay(LocalDateTime createdDay) {
     this.createdDay = createdDay;
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (this == obj) return true;
+    if (obj == null || getClass() != obj.getClass()) return false;
+    User user = (User) obj;
+    return Objects.equals(id, user.id);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id);
   }
 
   @Override

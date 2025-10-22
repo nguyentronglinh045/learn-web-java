@@ -1,10 +1,11 @@
 package com.example.service;
 
+import java.io.File;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import com.example.dao.CategoryDAO;
 import com.example.model.Category;
-import java.io.File;
-import java.util.Date;
-import java.util.List;
 
 /**
  * Service layer for Category management
@@ -49,7 +50,7 @@ public class CategoryService {
     }
 
     // Set timestamps
-    Date now = new Date();
+    LocalDateTime now = LocalDateTime.now();
     category.setCreatedDate(now);
     category.setUpdatedDate(now);
 
@@ -77,7 +78,7 @@ public class CategoryService {
 
     // Keep original created date
     category.setCreatedDate(existingCategory.getCreatedDate());
-    category.setUpdatedDate(new Date());
+    category.setUpdatedDate(LocalDateTime.now());
 
     return categoryDAO.updateCategory(category);
   }
@@ -150,7 +151,7 @@ public class CategoryService {
     }
 
     category.setStatus(!category.isStatus());
-    category.setUpdatedDate(new Date());
+    category.setUpdatedDate(LocalDateTime.now());
 
     return categoryDAO.updateCategory(category);
   }
@@ -221,10 +222,4 @@ public class CategoryService {
     return allCategories;
   }
 
-  /**
-   * Test database connection
-   */
-  public boolean testDatabaseConnection() {
-    return categoryDAO.testConnection();
-  }
 }

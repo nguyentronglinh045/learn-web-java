@@ -160,7 +160,7 @@
                                 </c:choose>
                               </td>
                               <td>
-                                <fmt:formatDate value="${category.createdDate}" pattern="dd/MM/yyyy HH:mm" />
+                                ${category.formattedCreatedDate}
                               </td>
                               <td>
                                 <div class="btn-group" role="group">
